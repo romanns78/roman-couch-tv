@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roman Couch TV</title>
+<style>
+:root{--glass:rgba(28,30,42,.68);--line:rgba(255,255,255,.15);--txt:#f7f4fb;--accent:#d8b8ef}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10131a;color:var(--txt);font-family:Inter,Segoe UI,Arial,sans-serif}
+#bg{position:fixed;inset:0;background:center/cover no-repeat;transition:background-image 1s,filter .7s;z-index:-3}
+#shade{position:fixed;inset:0;background:linear-gradient(180deg,rgba(6,9,18,.42),rgba(6,9,18,.08) 45%,rgba(6,9,18,.65));z-index:-2}
+#weatherfx{position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.22}
+.top{position:absolute;top:4.5%;left:4.7%;right:4.7%;display:flex;justify-content:space-between;align-items:center}
+.profiles{display:flex;gap:4px;padding:5px;background:var(--glass);border:1px solid var(--line);border-radius:30px}
+.profiles button,.smallbtn{border:0;background:transparent;color:#fff;padding:8px 14px;border-radius:22px;cursor:pointer}
+.profiles button.active{background:#fff;color:#20212b}
+.weatherline{font-size:clamp(12px,1.7vw,22px);color:#f4eefa;text-shadow:0 2px 8px #000}
+.clockarea{position:absolute;top:13%;width:100%;text-align:center}
+.clock{font-size:clamp(90px,21vw,220px);font-weight:200;letter-spacing:-.075em;line-height:1;background:linear-gradient(130deg,#fff,#e7c3f1 60%,#b7d4ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 12px 45px rgba(15,10,20,.1)}
+.date{font-size:clamp(15px,2vw,25px);opacity:.9;margin-top:0}
+.section{position:absolute;left:4.5%;right:4.5%;bottom:24%}
+.label{font-size:clamp(12px,1.35vw,17px);margin:0 0 10px 4px;color:#f2edf5}
+.keep{display:flex;gap:12px;overflow:hidden}
+.card{width:min(28vw,290px);min-width:210px;background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:12px;display:flex;gap:12px;align-items:center;backdrop-filter:blur(18px)}
+.poster{width:86px;height:58px;border-radius:10px;background:linear-gradient(135deg,#4e4d72,#a8b8d8);flex-shrink:0;position:relative;overflow:hidden}
+.poster:after{content:"";position:absolute;width:40px;height:40px;border-radius:50%;background:#ffffff30;right:5px;top:3px}
+.card b{display:block;font-size:15px}.card small{opacity:.8}
+.progress{height:3px;background:#ffffff30;margin-top:8px;border-radius:5px}.progress span{display:block;width:45%;height:100%;background:#fff}
+.dock{position:absolute;bottom:6%;left:6.5%;right:6.5%;display:flex;justify-content:center;gap:clamp(7px,1.2vw,14px);padding:12px;background:rgba(27,29,39,.75);border:1px solid var(--line);border-radius:28px;backdrop-filter:blur(22px);box-shadow:0 12px 40px #0005}
+.tile{width:clamp(55px,6vw,78px);height:clamp(55px,6vw,78px);border:0;border-radius:16px;color:white;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(10px,1.2vw,15px);cursor:pointer;transition:.15s;overflow:hidden}
+.tile:focus,.tile.selected{outline:3px solid #fff;transform:scale(1.08)}
+.youtube{background:#f22}.netflix{background:#e8e8e8;color:#b20d19}.bbc{background:#31a8a5}.disney{background:#123b5c}.stan{background:#0662cc}.binge{background:#6a21a7}.prime{background:#0873cf}.sbs{background:#d6bd28;color:#222}.apple{background:#111}.paramount{background:#1b58be}.settings{background:#383943}.more{background:#484953}
+#toast{position:absolute;top:18%;left:50%;transform:translateX(-50%);background:#202331dd;padding:12px 18px;border-radius:12px;display:none}
+@media(max-width:650px){.weatherline{max-width:60%;text-align:right}.section{bottom:26%}.dock{left:2%;right:2%;gap:4px;padding:8px}.tile{width:42px;height:48px;border-radius:10px;font-size:8px}.card{min-width:175px}.clockarea{top:20%}}
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="shade"></div><canvas id="weatherfx"></canvas>
+<div class="top"><div class="profiles"><button class="active" data-person="Person 1">Person 1</button><button data-person="Person 2">Person 2</button></div><div class="weatherline" id="weatherline">Loading weather…</div></div>
+<div class="clockarea"><div class="clock" id="clock">4:30</div><div class="date" id="date">Thursday 24 December</div></div>
+<div class="section"><div class="label">Keep watching</div><div class="keep" id="keep">
+<div class="card" tabindex="0"><div class="poster"></div><div><b>The Bear</b><small>Season 3 · Episode 2</small><div class="progress"><span style="width:68%"></span></div></div></div>
+<div class="card" tabindex="0"><div class="poster"></div><div><b>Fisk</b><small>Season 3 · Episode 1</small><div class="progress"><span style="width:42%"></span></div></div></div>
+</div></div>
+<div class="dock" id="dock">
+<button class="tile youtube" data-app="YouTube">▶</button><button class="tile netflix" data-app="Netflix">NETFLIX</button><button class="tile bbc" data-app="BBC iPlayer">BBC<br>iPlayer</button><button class="tile disney" data-app="Disney+">Disney+</button><button class="tile stan" data-app="Stan">Stan.</button><button class="tile binge" data-app="Binge">BINGE</button><button class="tile prime" data-app="Prime Video">prime<br>video</button><button class="tile sbs" data-app="SBS">SBS</button><button class="tile apple" data-app="Apple TV">tv</button><button class="tile paramount" data-app="Paramount+">P+</button><button class="tile settings" data-app="Settings">⚙</button><button class="tile more" data-app="More">•••</button>
+</div><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const settings=JSON.parse(localStorage.getItem('romanTVSettings')||'{}');
+const defaultPhoto='https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1920&q=85';
+let person='Person 1',lastCmd=0;
+function say(t){$('#toast').textContent=t;$('#toast').style.display='block';setTimeout(()=>$('#toast').style.display='none',2500)}
+function setBg(url){$('#bg').style.backgroundImage=`url("${url||defaultPhoto}")`}
+setBg(settings.photo||defaultPhoto);
+function tick(){const d=new Date();$('#clock').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:settings.hour12!==false});$('#date').textContent=d.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'});}
+tick();setInterval(tick,1000);
+document.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>{person=b.dataset.person;document.querySelectorAll('[data-person]').forEach(x=>x.classList.toggle('active',x===b));say('Profile: '+person)});
+document.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>launch(b.dataset.app));
+function launch(app){let urls={YouTube:'https://www.youtube.com/',Netflix:'https://www.netflix.com/', 'Disney+':'https://www.disneyplus.com/','Prime Video':'https://www.primevideo.com/','Apple TV':'https://tv.apple.com/','Paramount+':'https://www.paramountplus.com/','BBC iPlayer':'https://www.bbc.co.uk/iplayer','SBS':'https://www.sbs.com.au/ondemand','Stan':'https://www.stan.com.au/','Binge':'https://www.binge.com.au/'};if(app==='Settings'){say('Open phone remote to change backdrop and widgets');return}if(app==='More'){say('Custom app shortcuts can be added in settings');return}if(urls[app])window.open(urls[app],'_blank');else say(app)}
+async function weather(){try{let lat=settings.lat||39.6837,lon=settings.lon||-75.570;let r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day&temperature_unit=fahrenheit`);let j=await r.json(),c=j.current.weather_code,t=Math.round(j.current.temperature_2m),day=j.current.is_day;let cond=c===0?'Sunny':c<3?'Partly cloudy':c<50?'Cloudy':c<70?'Rain':c<80?'Snow':'Storm';$('#weatherline').textContent=`${new Date().toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'})} · ${settings.location||'New Castle'} · ${t}°F · ${cond}`;if(settings.weatherBackdrop!==false){let p=settings.photoMode==='myphoto'&&settings.photo?settings.photo:chooseScene(cond,day);setBg(p)}}
+catch(e){$('#weatherline').textContent='Weather unavailable · set location in phone remote'}}
+function chooseScene(cond,day){let q=cond==='Sunny'?'sunny mountain lake landscape':cond==='Rain'?'rainy forest lake landscape':cond==='Snow'?'snowy mountain lake landscape':cond==='Storm'?'stormy dramatic lake landscape':cond==='Cloudy'?'cloudy mountain lake landscape':'partly cloudy sunset mountain lake landscape';return settings.sceneUrl||defaultPhoto}
+weather();setInterval(weather,900000);
+document.addEventListener('keydown',e=>{if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Enter','Escape'].includes(e.key)){let items=[...document.querySelectorAll('.tile,.card')],i=items.indexOf(document.activeElement);if(i<0)i=0;if(e.key==='ArrowRight')items[(i+1)%items.length].focus();if(e.key==='ArrowLeft')items[(i-1+items.length)%items.length].focus();if(e.key==='Enter')document.activeElement.click();if(e.key==='Escape')say('Launcher active')}});
+async function poll(){try{let r=await fetch((settings.worker||'').replace(/\/$/,'')+'/command?device='+encodeURIComponent(settings.device||'livingroom'));if(!r.ok)return;let j=await r.json();if(j.command&&j.command.id>lastCmd){lastCmd=j.command.id;handle(j.command)}}catch(e){}}
+function handle(c){if(c.type==='launch')launch(c.value);if(c.type==='focus'){let el=document.querySelector(c.value==='next'?'.tile.selected':'.tile');if(el)el.focus()}if(c.type==='back')say('Back');if(c.type==='playpause')say('Play/Pause command received');if(c.type==='photo'){settings.photo=c.value;localStorage.setItem('romanTVSettings',JSON.stringify(settings));setBg(c.value)}if(c.type==='toast')say(c.value)}
+setInterval(poll,1800);
+</script>
+</body></html>
